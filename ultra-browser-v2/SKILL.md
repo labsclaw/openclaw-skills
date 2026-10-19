@@ -13,13 +13,13 @@ Síntese validada empiricamente (ver `references/eval-results.md`): browser-harn
 
 ## Quando usar
 
-| Situação | Modo |
-|---|---|
-| Navegação/form/scraping padrão | **LOOP** (abaixo) |
-| Página com Cloudflare/DataDome | LOOP + **STEALTH** (timing humano; esperar passivo) |
-| Sessão logada do usuário (X, Gmail, etc.) | LOOP no Chrome real (perfil herdado) |
-| Extração simples de dados | `js()` direto + verifier (sem loop de modelo) |
-| Teste de webapp local | Playwright/webapp-testing (determinístico, fora desta skill) |
+| Situação                       | Modo                                                         |
+|--------------------------------|--------------------------------------------------------------|
+| Navegação/form/scraping padrão | **LOOP** (abaixo)                                            |
+| Página com Cloudflare/DataDome | LOOP + **STEALTH** (timing humano; esperar passivo)          |
+| Sessão logada do usuário (X, Gmail, etc.) | LOOP no Chrome real (perfil herdado)              |
+| Extração simples de dados      | `js()` direto + verifier (sem loop de modelo)                |
+| Teste de webapp local          | Playwright/webapp-testing (determinístico, fora desta skill) |
 
 ## Requisitos
 
@@ -30,23 +30,23 @@ Síntese validada empiricamente (ver `references/eval-results.md`): browser-harn
 ## O Loop (uma decisão por ciclo)
 
 ```
-┌────────────────────────────────────────────────────────────┐
+┌──────────────────────────────────────────────────────────────┐
 │ 1. SNAPSHOT ATÔMICO (js) — tabela indexada + ESTADO EXPLÍCITO│
-│    [1] input · name · value="Roger Oliveira" · placeholder  │
-│    [2] select · plan · current=Pro                          │
-│    [3] input checkbox · terms · checked=false               │
-│    + pageText (primeiros ~1200 chars)                      │
-├────────────────────────────────────────────────────────────┤
-│ 2. DECIDIR (UMA chamada de modelo)                         │
-│    {"action":"click|type|select|done|blocked",             │
-│     "element": <idx>, "value": "<...>", "reason":"..."}    │
-├────────────────────────────────────────────────────────────┤
-│ 3. EXECUTAR (js) — guards: elemento existe? visível?      │
-│    select: resolver option TEXT -> option VALUE            │
-├────────────────────────────────────────────────────────────┤
-│ 4. RE-SNAPSHOT — estado mudou como esperado?               │
-│    (guard de loop: mesma ação 3x = ABORT + diagnosticar)   │
-└────────────────────────────────────────────────────────────┘
+│    [1] input · name · value="Roger Oliveira" · placeholder   │
+│    [2] select · plan · current=Pro                           │
+│    [3] input checkbox · terms · checked=false                │
+│    + pageText (primeiros ~1200 chars)                        │
+├──────────────────────────────────────────────────────────────┤
+│ 2. DECIDIR (UMA chamada de modelo)                           │
+│    {"action":"click|type|select|done|blocked",               │
+│     "element": <idx>, "value": "<...>", "reason":"..."}      │
+├──────────────────────────────────────────────────────────────┤
+│ 3. EXECUTAR (js) — guards: elemento existe? visível?         │
+│    select: resolver option TEXT -> option VALUE              │
+├──────────────────────────────────────────────────────────────┤
+│ 4. RE-SNAPSHOT — estado mudou como esperado?                 │
+│    (guard de loop: mesma ação 3x = ABORT + diagnosticar)     │
+└──────────────────────────────────────────────────────────────┘
 DONE do modelo NÃO encerra: só após VERIFIER independente (código).
 ```
 
@@ -99,13 +99,16 @@ stop_recording()
 
 ## Model routing (decisão por orçamento)
 
-| Tier | Motor | Latência/decisão | Custo |
-|---|---|---|---|
-| 1 | TypeSafe JEV API (`TYPESAFE_API_KEY`) | ~1-3s | $0.042/1M input |
-| 2 | opencode CLI free (mimo/big-pickle/deepseek/nemotron/beam/space-bunny `-free`) | 25-55s | $0 |
-| 3 | Modelo caro (fallback, só se 1+2 falharem) | varia | $$ |
+|Tier| Motor                                                                         | Latência/decisão | Custo           |
+|---|--------------------------------------------------------------------------------|------------------|-----------------|
+| 1 | TypeSafe JEV API (`TYPESAFE_API_KEY`)                                          | ~1-3s            | $0.042/1M input |
+| 2 | opencode CLI free (mimo/big-pickle/deepseek/nemotron/beam/space-bunny `-free`) | 25-55s           | $0              |
+| 3 | Modelo caro (fallback, só se 1+2 falharem)                                     | varia            | $$              |
 
-Regras: tarefas de leitura (KPI, título, snippet) → tier 2 basta. Fluxos multi-step em produção → tier 1. Se o modelo errar o JSON 2x, re-prompt com "ONLY the JSON object"; 3x → descer de tier.
+Regras: 
+- Tarefas de leitura (KPI, título, snippet) → tier 2 basta. 
+- Fluxos multi-step em produção → tier 1. 
+- Se o modelo errar o JSON 2x, re-prompt com "ONLY the JSON object"; 3x → descer de tier.
 
 **Opencode CLI pitfall**: `opencode run --model X "message" --file prompt.txt` — a mensagem vem ANTES de `--file` (yargs array), senão "You must provide a message or a command".
 
