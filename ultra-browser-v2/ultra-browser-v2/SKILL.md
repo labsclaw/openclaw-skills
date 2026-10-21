@@ -1,7 +1,7 @@
 ---
 name: ultra-browser-v2
 description: "Visible-browser navigation with indexed action space, explicit element state, free-model decision heads, independent verification, stealth layering, and recording-first evidence. Use for web navigation, form fill, scraping, and anti-bot-sensitive flows."
-version: 1.0.0
+version: 2.2.0
 license: MIT
 ---
 
@@ -27,28 +27,30 @@ Síntese validada empiricamente (ver `references/eval-results.md`): browser-harn
 - Chrome com remote debugging permitido (uma vez: diálogo "Permitir")
 - Para decisões por modelo: `opencode` CLI (free) ou TypeSafe JEV API (pago, ~10-30x mais rápido)
 
-## O Loop (uma decisão por ciclo)
+## O Loop v2.2 — dois modos
 
+**BATCH (default recomendado — padrão OpenGCUA code-execution adaptado):**
 ```
-┌────────────────────────────────────────────────────────────┐
-│ 1. SNAPSHOT ATÔMICO (js) — tabela indexada + ESTADO EXPLÍCITO│
-│    [1] input · name · value="Roger Oliveira" · placeholder  │
-│    [2] select · plan · current=Pro                          │
-│    [3] input checkbox · terms · checked=false               │
-│    + pageText (primeiros ~1200 chars)                      │
-├────────────────────────────────────────────────────────────┤
-│ 2. DECIDIR (UMA chamada de modelo)                         │
-│    {"action":"click|type|select|done|blocked",             │
-│     "element": <idx>, "value": "<...>", "reason":"..."}    │
-├────────────────────────────────────────────────────────────┤
-│ 3. EXECUTAR (js) — guards: elemento existe? visível?      │
-│    select: resolver option TEXT -> option VALUE            │
-├────────────────────────────────────────────────────────────┤
-│ 4. RE-SNAPSHOT — estado mudou como esperado?               │
-│    (guard de loop: mesma ação 3x = ABORT + diagnosticar)   │
-└────────────────────────────────────────────────────────────┘
-DONE do modelo NÃO encerra: só após VERIFIER independente (código).
+┌─────────────────────────────────────────────────────────────────────┐
+│ 1. SNAPSHOT ATÔMICO (tabela indexada + ESTADO EXPLÍCITO + pageText)  │
+│ 2. PLANO em UMA request:                                             │
+│    - JEV: N pares especulativos op_k/tgt_k (fan-out multi-passo)     │
+│    - LLM free: array JSON de ações + asserts terminando em done      │
+│ 3. EXECUÇÃO EM LOTE (1 eval JS): type/select/click/assert_text...    │
+│    assert falho → para o lote no ponto exato → re-planeja            │
+│ 4. VERIFIER independente por código → DONE-VERIFIED-BATCH           │
+└─────────────────────────────────────────────────────────────────────┘
+Resultado T4: 7 requests (v2.1) → 1 request; minimax free 25s → 4.3s
 ```
+
+**SINGLE (v2.1, para tarefas não-determinísticas / re-planejamento por observação):**
+snapshot → 1 ação JSON → executa → re-snapshot → ... (loop guard + verifier-on-abort).
+
+| Quando usar | Modo |
+|---|---|
+| Formulários, fluxos determinísticos, extração | **batch** |
+| Navegação dinâmica (resultados mudam a cada ação, SPAs, busca com espera) | single |
+| Assert falhou no batch | re-planeja automaticamente (próximo ciclo) |
 
 ### Regras do snapshot (as 3 que fizeram 3/3 free models passarem)
 
@@ -99,13 +101,15 @@ stop_recording()
 
 ## Model routing (decisão por orçamento)
 
-| Tier | Motor | Latência/decisão | Custo |
-|---|---|---|---|
-| 1 (default) | **JEV TypeSafe** (`TYPESAFE_API_KEY`) — validado live: 0.43s/decisão média | ~0.4s | $0.042/1M input ≈ $0.00002/decisão |
-| 2 | opencode CLI free (mimo/big-pickle/deepseek `-free`) | 25-55s | $0 |
-| 3 | Modelo caro (fallback, só se 1+2 falharem) | varia | $$ |
+| Tier | Motor | Latência/decisão | Custo | Estado (2026-10-19) |
+|---|---|---|---|---|
+| 1 (default) | **JEV TypeSafe** (`TYPESAFE_API_KEY`) — batch: N heads especulativos/request | ~0.4-0.5s | $0.042/1M input | ✅ |
+| 2 | **kilocode `:free`** (minimax-m3.1-flash:free, nemotron :free...) — batch 4.3s/decisão | 4-8s | $0 | ✅ (key .env) |
+| 2 | **NIM nvidia** (glm-5.3, deepseek-v4.1-flash — free-tier com conta dev) — batch 9-75s | 9-75s | $0 | ✅ |
+| 2 | opencode CLI free (mimo/big-pickle/deepseek) | 25-55s | $0 | ❌ key expirada 2026-10-19 |
+| 3 | Modelo caro (fallback) | varia | $$ | não necessário até agora |
 
-Regras: `--engine typesafe` é default quando a key existe ( Choice heads operation+target especulativos numa request — ver `scripts/agent_loop.py::ask_jev`). Sem key → `--engine opencode` free. Tarefas de leitura (KPI, título, snippet) → tier 2 basta. Confiança: JEV devolve `confidence` por head — abaixo de ~0.4 no target, pedir re-decisão sem queimar execução. Free models: se errarem o JSON 2x, re-prompt com "ONLY the JSON object"; 3x → trocar modelo.
+Regras: `--mode batch` é o default recomendado (padrão OpenGCUA code-execution: plano multi-ação + asserts em 1 request — ver `results/phase7-v22-batch.md`). `--mode single` para navegação dinâmica onde cada ação muda o que vem depois. Free models em batch: se o parse do array falhar 2x, re-prompt "ONLY the JSON array"; 3x → trocar motor. JEV: confidence < ~0.4 no target → re-decisão sem queimar execução.
 
 **Opencode CLI pitfall**: `opencode run --model X "message" --file prompt.txt` — a mensagem vem ANTES de `--file` (yargs array), senão "You must provide a message or a command".
 
