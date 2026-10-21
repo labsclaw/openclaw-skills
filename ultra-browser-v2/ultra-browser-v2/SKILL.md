@@ -104,8 +104,9 @@ stop_recording()
 | Tier | Motor | Latência/decisão | Custo | Estado (2026-10-19) |
 |---|---|---|---|---|
 | 1 (default) | **JEV TypeSafe** (`TYPESAFE_API_KEY`) — batch: N heads especulativos/request | ~0.4-0.5s | $0.042/1M input | ✅ |
-| 2 | **kilocode `:free`** (minimax-m3.1-flash:free, nemotron :free...) — batch 4.3s/decisão | 4-8s | $0 | ✅ (key .env) |
-| 2 | **NIM nvidia** (glm-5.3, deepseek-v4.1-flash — free-tier com conta dev) — batch 9-75s | 9-75s | $0 | ✅ |
+| 2 | **kilocode `:free`** (minimax-m3.1-flash:free...) — batch 4.3s | 4-8s | $0 | ✅ |
+| 2 | **openrouter `:free`** (minimax-m3.1-flash:free, nemotron :free...) — batch 4.9s | 4-8s | $0 | ✅ |
+| 2 | **NIM nvidia** (glm-5.3, deepseek-v4.1-flash — free-tier com conta dev) | 9-75s | $0 | ✅ |
 | 2 | opencode CLI free (mimo/big-pickle/deepseek) | 25-55s | $0 | ❌ key expirada 2026-10-19 |
 | 3 | Modelo caro (fallback) | varia | $$ | não necessário até agora |
 

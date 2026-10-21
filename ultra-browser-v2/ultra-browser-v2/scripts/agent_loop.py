@@ -421,6 +421,49 @@ def human_pause(lo=0.3, hi=1.2):
 
 NVIDIA_BASE = "https://integrate.api.nvidia.com/v1/chat/completions"
 KILOCODE_BASE = "https://api.kilo.ai/api/gateway/chat/completions"
+OPENROUTER_BASE = "https://openrouter.ai/api/v1/chat/completions"
+
+
+def _load_openrouter_key():
+    """OPENROUTER_API_KEY do env ou .env do Hermes."""
+    key = os.environ.get("OPENROUTER_API_KEY")
+    if key:
+        return key
+    try:
+        p = os.path.join(os.environ.get("LOCALAPPDATA", ""), "hermes", ".env")
+        with open(p, encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("OPENROUTER_API_KEY="):
+                    return line.strip().split("=", 1)[1]
+    except Exception:
+        pass
+    return None
+
+
+def ask_openrouter(model: str, prompt: str, timeout=120):
+    """OpenRouter (OpenAI-compatible) — free models :free. Retorna (texto, usage)."""
+    import urllib.request, urllib.error
+    key = _load_openrouter_key()
+    if not key:
+        raise RuntimeError("OPENROUTER_API_KEY ausente")
+    body = json.dumps({
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.1, "max_tokens": 800,
+    }).encode()
+    req = urllib.request.Request(OPENROUTER_BASE, data=body, headers={
+        "Authorization": f"Bearer {key}",
+        "Accept": "application/json",
+        "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            d = json.loads(r.read())
+            usage = d.get("usage", {})
+            return d["choices"][0]["message"].get("content", "") or "", usage
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"openrouter {model} failed: {e} {e.read()[:200].decode(errors='replace')}")
+    except Exception as e:
+        raise RuntimeError(f"openrouter {model} failed: {e}")
 
 
 def _load_kilocode_key():
@@ -582,6 +625,8 @@ Rules:
                     reply, usage = ask_nvidia(model, prompt, timeout=240)
                 elif engine == "kilocode":
                     reply, usage = ask_kilocode(model, prompt, timeout=120)
+                elif engine == "openrouter":
+                    reply, usage = ask_openrouter(model, prompt, timeout=120)
                 else:
                     reply = ask_model(model, prompt)
             except RuntimeError as e:
@@ -695,13 +740,15 @@ Rules:
             log["steps"].append({"step": step, "parsed": act,
                                  "latency_s": round(time.time() - t0, 1),
                                  "reply": reply[:200]})
-        elif engine in ("nvidia", "kilocode"):
+        elif engine in ("nvidia", "kilocode", "openrouter"):
             usage = {}
             try:
                 if engine == "nvidia":
                     reply, usage = ask_nvidia(model, prompt or "", timeout=240)
-                else:
+                elif engine == "kilocode":
                     reply, usage = ask_kilocode(model, prompt or "", timeout=120)
+                else:
+                    reply, usage = ask_openrouter(model, prompt or "", timeout=120)
             except RuntimeError as e:
                 log["steps"].append({"step": step, "error": str(e), "engine": engine})
                 break
@@ -757,8 +804,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", required=True)
     ap.add_argument("--goal", required=True)
-    ap.add_argument("--engine", choices=["typesafe", "opencode", "nvidia", "kilocode"], default=None,
-                    help="typesafe = JEV tier 1; opencode = free tier 2 (key expirada 2026-10-19); nvidia = NIM free-tier; kilocode = Kilo :free models")
+    ap.add_argument("--engine", choices=["typesafe", "opencode", "nvidia", "kilocode", "openrouter"], default=None,
+                    help="typesafe = JEV tier 1; opencode = free tier 2 (key expirada 2026-10-19); nvidia = NIM free-tier; kilocode = Kilo :free; openrouter = OpenRouter :free")
     ap.add_argument("--mode", choices=["single", "batch"], default="single",
                     help="single = 1 acao por ciclo (v2.1); batch = plano multi-acao + asserts por ciclo (v2.2, padrao OpenGCUA)")
     ap.add_argument("--model", default="opencode/mimo-v2.6-flash-free",
