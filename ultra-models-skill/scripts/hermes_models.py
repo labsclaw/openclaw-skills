@@ -70,6 +70,7 @@ def key_for(provider):
         "opencode-zen": "OPENCODE_ZEN_API_KEY",
         "nvidia": "NVIDIA_API_KEY",
         "typesafe": "TYPESAFE_API_KEY",
+        "amd-radeon": "AMD_RADEON_API_KEY",
     }
     name = envmap.get(provider)
     k = env_keys().get(name) if name else None
@@ -143,11 +144,25 @@ def catalog_zen():
     return "ok", ids
 
 
+
+
+def catalog_amd():
+    k = key_for("amd-radeon")
+    if not k:
+        return "unauthenticated", []
+    st, d = http_json("https://developer.amd.com.cn/radeon/api/v1/models", key=k)
+    if st != 200:
+        return ("unavailable" if st in (0, 500, 502, 503, 504) else "unauthenticated"), []
+    ids = [m.get("id", "") for m in (d.get("data") or [])]
+    return "ok", ids
+
+
 CATALOGS = {
     "openrouter": catalog_openrouter,
     "kilocode": catalog_kilocode,
     "nvidia": catalog_nvidia,
     "opencode-zen": catalog_zen,
+    "amd-radeon": catalog_amd,
 }
 
 
