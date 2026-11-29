@@ -40,5 +40,10 @@
   {"id": "mwg-negative-3", "skill": "ultra-modern-web-guidance-skill", "type": "negative", "query": "Use o navegador para consultar o status de um pedido.", "expect": []},
   {"id": "mwg-negative-4", "skill": "ultra-modern-web-guidance-skill", "type": "negative", "query": "Ajuste o tsconfig sem mudar código do navegador.", "expect": []},
   {"id": "models-positive-evidence", "skill": "ultra-models-skill", "type": "positive", "query": "Pesquise fontes atuais e compare os modelos gratuitos para o Hermes por qualidade real, ferramentas, português, latência com contexto, estabilidade, cota e harness.", "expect": ["ultra-models-skill"]},
-  {"id": "models-negative-theory", "skill": "ultra-models-skill", "type": "negative", "query": "Explique conceitualmente a relação entre parâmetros e qualidade de um LLM, sem escolher modelos nem consultar o catálogo.", "expect": []}
+  {"id": "models-negative-theory", "skill": "ultra-models-skill", "type": "negative", "query": "Explique conceitualmente a relação entre parâmetros e qualidade de um LLM, sem escolher modelos nem consultar o catálogo.", "expect": []},
+  {"id": "hill-positive-1", "skill": "ultra-hill-climbing-optimizer-skill", "type": "positive", "query": "Compare a mudança de latência contra controles A/B/A e registre o experimento.", "expect": ["ultra-hill-climbing-optimizer-skill"]},
+  {"id": "hill-positive-2", "skill": "ultra-hill-climbing-optimizer-skill", "type": "positive", "query": "Planeje uma otimização de throughput com baseline e verificação funcional.", "expect": ["ultra-hill-climbing-optimizer-skill"]},
+  {"id": "hill-positive-3", "skill": "ultra-hill-climbing-optimizer-skill", "type": "positive", "query": "Avalie se este candidato reduz custo mantendo a qualidade e confirme independentemente.", "expect": ["ultra-hill-climbing-optimizer-skill"]},
+  {"id": "hill-negative-1", "skill": "ultra-hill-climbing-optimizer-skill", "type": "negative", "query": "Corrija o erro de digitação no título.", "expect": []},
+  {"id": "hill-negative-2", "skill": "ultra-hill-climbing-optimizer-skill", "type": "negative", "query": "Escolha a cor do botão sem métrica de experimento.", "expect": []}
 ]

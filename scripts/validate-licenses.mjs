@@ -7,6 +7,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const errors = [];
 const allowedLicenses = new Set(["Apache-2.0", "MIT"]);
 const separateScopes = new Map([
+  ["ultra-hill-climbing-optimizer-skill", "MIT"],
   ["c-level-advisor", "MIT"],
   ["ultra-browser-skill", "MIT"],
   ["ultra-browser-v2-skill", "MIT"],
@@ -16,6 +17,7 @@ const separateScopes = new Map([
   ["ultra-x-stealth-skill", "MIT"],
 ]);
 const expectedLicenseDigests = new Map([
+  ["ultra-hill-climbing-optimizer-skill/LICENSE", "8a47d077c339f9fdc9b97bc69bac8fe4ad773a3317a3bf3010e5d54f961ccb16"],
   ["ultra-modern-web-guidance-skill/LICENSE", "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"],
   ["ultra-browser-v2-skill/LICENSE", "149639bb0b8c99922c7ad47231164300c5d2ecc9123af779af577e846e7f8279"],
   ["LICENSE", "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"],

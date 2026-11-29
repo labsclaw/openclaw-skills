@@ -834,6 +834,17 @@
       "description": "Consultar e aplicar guias atuais da plataforma web ao implementar ou corrigir HTML, CSS e JavaScript de navegador, inclusive em frameworks, ou ao modernizar padrões legados. Não usar para backend, infraestrutura, configuração de ferramentas, mudanças só de texto ou automação de navegador sem desenvolvimento web.",
       "descriptionDigest": "sha256:4a5447e04529ef4a14f126598e16703ed18d019dc1fd8d2e5d4ef5b1704f37bb",
       "rationale": "Nova entrada, restrita ao desenvolvimento da plataforma web; exclui backend, infraestrutura, texto e navegação sem desenvolvimento."
+    },
+    {
+      "path": "ultra-hill-climbing-optimizer-skill/SKILL.md",
+      "name": "ultra-hill-climbing-optimizer-skill",
+      "decision": "corrected",
+      "before": "Metodo de hill-climbing para otimizar qualquer metrica mensuravel (velocidade, latencia, custo, throughput, acuracia, tempo de pipeline): mede baseline, calcula o teto teorico, muda UMA coisa por experimento, mede contra controles intercalados, mantem ou rejeita com o motivo escrito, repete ate o gap restante exigir trabalho fora de escopo, e so entao qualifica. Nasce do metodo do sybil-solutions/inference-optimisation-skill (MIT) - copia a METODOLOGIA, nao o codigo nem os levers de inferencia. Use quando pedirem otimizar, acelerar, tunar, reduzir custo/latencia, ou \"medir se melhorou\".\n",
+      "description": "Planejar e comparar otimizações mensuráveis com baseline, uma mudança por experimento, controles intercalados e registro de evidências. Usar para reduzir latência/custo, aumentar throughput ou avaliar uma mudança. Não usar para correção simples, decisões de design sem métrica ou promoção automática de configuração.",
+      "positive": "Compare a latência desta mudança com controles intercalados e evidências de qualidade.",
+      "negative": "Corrija apenas uma palavra no README, sem experimento.",
+      "descriptionDigest": "sha256:b991f96e08f13430c822ea0d4ea04ad5129552e30475c1f4dc8403a1d66c91cc",
+      "rationale": "Limit experimental optimization routing; no automatic configuration promotion or generic design/typo activation."
     }
   ]
 }

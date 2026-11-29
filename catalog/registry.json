@@ -217,6 +217,37 @@
         "report": "docs/modern-web-guidance-acceptance-20261115.md"
       },
       "notes": "OpenClaw adapter for the official pinned npm CLI. Live Windows search/retrieve tested; no runtime installation, provider routing benchmark or cross-browser application test."
+    },
+    {
+      "name": "ultra-hill-climbing-optimizer-skill",
+      "path": "ultra-hill-climbing-optimizer-skill",
+      "trustTier": "experimental",
+      "owner": "LabsClaw",
+      "category": "performance-engineering",
+      "risk": "high",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "capabilities": {
+        "network": true,
+        "shell": true,
+        "filesystemWrite": true,
+        "configMutation": true
+      },
+      "verifiedAt": "2026-11-29",
+      "workshopStatus": "unmanaged",
+      "syncStatus": "repository-pending-runtime",
+      "routingEval": {
+        "status": "not-run",
+        "model": "not-run",
+        "executedAt": "2026-11-29",
+        "passed": 0,
+        "total": 0,
+        "report": "docs/hill-climbing-review-20261129.md"
+      },
+      "notes": "Offline scalar helper verified; commands run with operator privileges and can have external effects. No runtime install, model routing benchmark or real performance gain certified."
     }
   ]
 }

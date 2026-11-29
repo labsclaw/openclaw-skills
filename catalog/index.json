@@ -101,6 +101,38 @@
       "contentDigest": "sha256:56473472c14f306bbfc34ecc804f4f50eea707e8fdaaee34e71658e47a3df615"
     },
     {
+      "name": "ultra-hill-climbing-optimizer-skill",
+      "description": "Planejar e comparar otimizações mensuráveis com baseline, uma mudança por experimento, controles intercalados e registro de evidências. Usar para reduzir latência/custo, aumentar throughput ou avaliar uma mudança. Não usar para correção simples, decisões de design sem métrica ou promoção automática de configuração.",
+      "path": "ultra-hill-climbing-optimizer-skill",
+      "trustTier": "experimental",
+      "owner": "LabsClaw",
+      "category": "performance-engineering",
+      "risk": "high",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "capabilities": {
+        "network": true,
+        "shell": true,
+        "filesystemWrite": true,
+        "configMutation": true
+      },
+      "verifiedAt": "2026-11-29",
+      "workshopStatus": "unmanaged",
+      "syncStatus": "repository-pending-runtime",
+      "routingEval": {
+        "status": "not-run",
+        "model": "not-run",
+        "executedAt": "2026-11-29",
+        "passed": 0,
+        "total": 0,
+        "report": "docs/hill-climbing-review-20261129.md"
+      },
+      "contentDigest": "sha256:23568b6a71b041fcab69ee8fe0e0def6f8256bc16fb40f45853476bc83b38e1d"
+    },
+    {
       "name": "ultra-models-skill",
       "description": "Audit model catalogs, free availability and routing; recommend models for an operational task using current web evidence and measured results. Not for a general explanation of LLMs or an abstract comparison without a catalog/operational decision.",
       "path": "ultra-models-skill",
