@@ -1,144 +1,92 @@
 ---
-name: hill-climbing-optimizer
-description: >
-  Metodo de hill-climbing para otimizar qualquer metrica mensuravel (velocidade,
-  latencia, custo, throughput, acuracia, tempo de pipeline): mede baseline, calcula
-  o teto teorico, muda UMA coisa por experimento, mede contra controles intercalados,
-  mantem ou rejeita com o motivo escrito, repete ate o gap restante exigir trabalho
-  fora de escopo, e so entao qualifica. Nasce do metodo do
-  sybil-solutions/inference-optimisation-skill (MIT) - copia a METODOLOGIA, nao o
-  codigo nem os levers de inferencia. Use quando pedirem otimizar, acelerar,
-  tunar, reduzir custo/latencia, ou "medir se melhorou".
+name: ultra-hill-climbing-optimizer-skill
+description: "Planejar e comparar otimizações mensuráveis com baseline, uma mudança por experimento, controles intercalados e registro de evidências. Usar para reduzir latência/custo, aumentar throughput ou avaliar uma mudança. Não usar para correção simples, decisões de design sem métrica ou promoção automática de configuração."
+license: MIT
 ---
 
-# Hill-climbing (otimização com evidência)
+# Hill-climbing com evidências
 
-Você melhora uma métrica mensurável **com prova**, não com opinião.
-O loop é:
+Otimizar dentro do escopo autorizado, preservando correção e qualidade. Um sinal
+estatístico não substitui aceitação funcional nem autoriza implantação.
 
-1. Medir o baseline.
-2. Calcular o teto.
-3. Mudar **uma** coisa.
-4. Medir contra controles.
-5. Manter ou rejeitar, e escrever o porquê.
-6. Repetir até o gap restante exigir trabalho fora de escopo — então qualificar.
+## Procedimento
 
-**Origem do método:** adaptado de `sybil-solutions/inference-optimisation-skill`
-(MIT, 2.932★). Copiamos o **procedimento** (teto → 1 mudança → controle
-intercalado → ledger → qualificação), não o código e não os levers específicos
-de inferência. O método é agnóstico: serve para tok/s, latência de API, custo
-por request, tempo de pipeline, acurácia de prompt, tempo de build.
+1. Registrar em `PLAN.md` o objetivo, unidade, direção da métrica, tarefa/dataset,
+   restrições de custo/recursos e critérios de qualidade. Identificar versões,
+   hardware/serviço, carga concorrente, cache e configuração de referência.
+   Preferir ferramentas nativas existentes. Não mudar modelo/provedor/orçamento
+   nem remover etapas da baseline para fabricar vantagem.
+2. Medir a referência e estimar um limite quando houver fundamento. Bytes por
+   unidade divididos por bytes/s são um **piso de tempo**; banda dividida por
+   bytes/unidade é um teto de throughput. FLOPs/unidade divididos por FLOPs/s
+   também dão tempo. Custo mínimo depende do preço e trabalho inevitável.
+   Não usar uma fração universal do pico. Se o limite for desconhecido, registrar
+   a lacuna, sem inventar percentual de proximidade nem bloquear toda pesquisa.
+3. Alterar uma variável por experimento a partir do melhor estado já qualificado.
+   Guardar versões/configurações e explicar o motivo de retestar algo rejeitado.
+4. Intercalar controle A, candidato B, controle A, repetindo blocos comparáveis.
+   Comparar B com **ambos os controles vizinhos**, não apenas agregados distantes.
+   Definir aquecimento e tratamento de falhas antes de ver resultados. Registrar
+   cold/warm separadamente; não descartar seletivamente uma tentativa ruim.
+5. Preservar resultados, falhas e controles no ledger. Um `keep` exploratório
+   significa candidato para confirmação, não configuração promovida.
+6. Qualificar em execução independente, com tarefa e condições preservadas,
+   verificação funcional e guardrails aprovados. Medir custo/tempo total,
+   tentativas, intervenções e consumo por papel quando aplicável. Para modelos
+   gratuitos, tokens são telemetria, não teto artificial de admissão.
+7. Reportar o que foi implementado, medido e não verificado, restaurando somente
+   alterações de ambiente feitas por esta tarefa. Publicar/adotar apenas dentro
+   da autorização vigente. Não prometer ganho com base nos testes do helper.
 
-## Quando usar
+## Helper opcional e limitado
 
-- "Otimiza / acelera / reduz custo / melhora latência de X"
-- "Mede se a mudança Y melhorou de verdade"
-- "Qual o máximo possível de Z nessa máquina/orçamento?"
-- Antes de promover qualquer mudança de config: medir, não chutar.
+Requer Python 3.10+; só biblioteca padrão. Não instala dependências ou chama um
+LLM por conta própria. Executa **comandos shell fornecidos pelo operador**, com
+os privilégios do processo: inspecionar os comandos, seus efeitos e custos antes.
+Não incluir credenciais no comando, porque ele é registrado no recibo.
 
-**Não usar para:** decisão de design (isso é do dono), ou quando não existe
-métrica mensurável — sem métrica não há hill-climbing, há achismo.
-
-## 0. Antes de tocar em nada
-
-- **Escreva alvos e restrições** que o solicitante deu. Pergunte só se faltar
-  algo que mude o que você faz.
-  - Métricas que importam (ex.: p50/p95 latência, throughput, custo/request).
-  - Teto de memória/orçamento.
-  - Qual mudança de qualidade é permitida (só lossless? perda rotulada?).
-- **Inventarie o ambiente:** hardware/contas, versão, config atual, comando/pipeline
-  vigente, e **carga concorrente** (outros jobs no mesmo recurso).
-- **Meça, não confie em spec:** meça o recurso real (banda, throughput, quota),
-  não o número de catálogo.
-- **Leia o histórico de experimentos** daquele alvo. **Nunca repita um experimento
-  rejeitado sem um motivo novo.**
-- **Crie o diretório de trabalho:**
-  - `PLAN.md` — log datado de cada experimento: números, veredito, motivo.
-  - `THEORY.md` — os tetos e a aritmética.
-  - `ledger.jsonl` — uma linha por run.
-  - `configs/` — um JSON por run.
-  - `best-config.json`.
-
-## 1. Teto primeiro
-
-Calcule o máximo teórico de cada métrica **antes** de otimizar. Sem teto você
-não sabe se está a 20% ou a 90% do possível — e não sabe quando parar.
-
-- **Limitado por banda** (throughput de leitura): bytes por unidade ÷ banda medida.
-- **Limitado por compute:** FLOPs por unidade ÷ pico medido (use ~50% do pico como
-  teto prático).
-- **Floor de latência:** uma passada mínima + serialização + fila.
-- **Teto de custo:** custo unitário × volume mínimo inevitável.
-
-Reporte progresso como **% do teto prático**. Se o alvo do solicitante está acima
-do teto, diga **cedo**, com a aritmética na mesa.
-
-## 2. Regras de solo (inegociáveis)
-
-1. **Uma mudança por experimento.** Cada uma com seu próprio arquivo de config,
-   derivado do melhor atual.
-2. **Controle o ruído.** Ruído run-a-run costuma ser ±5–10%.
-   - ≥6 amostras por run, use a **mediana**.
-   - Rode **controle, candidato, controle** (intercalado). Compare o candidato
-     só com os vizinhos.
-   - Aceite só se bater os **dois** controles vizinhos na métrica alvo **e** não
-     regredir nada além de ~3%.
-   - **Repita qualquer ganho isolado e surpreendente** — ganho grande demais
-     costuma ser erro de medição.
-3. **Ambiente fixo.** Mesma máquina, mesma fonte de energia, mesmo perfil de
-   performance, host ocioso, um job por vez.
-   - O harness deve **recusar** rodar fora dessas condições.
-   - Registre o estado no fim de cada run; **invalide** se mudou.
-   - Restaure qualquer perfil que você mudou e avise o solicitante.
-4. **Uma tarefa por vez no recurso.** Serialize com lock/fila.
-5. **Nunca meça cache-hit como se fosse cold.** Aquecimento muda tudo; reporte
-   cold e warm separados.
-6. **Desconfie de resultado bom demais.** Antes de comemorar: houve loop de
-   saída? request falhou? recurso ficou ocioso? o "ganho" veio de menos trabalho
-   feito (ex.: pular etapa)?
-
-## 3. Ledger
-
-Cada run vira uma linha. Sem ledger não existe hill-climbing — existe sorte.
-
-```jsonl
-{"ts":"2026-11-29T11:30:00-03:00","exp":"baseline","config":"configs/00-baseline.json","metric":{"p50":118.2,"p95":151.0},"samples":6,"verdict":"baseline","reason":"referencia"}
-{"ts":"...","exp":"batch=8","config":"configs/01-batch8.json","metric":{"p50":131.4,"p95":149.8},"samples":6,"verdict":"keep","reason":"+11.2% p50, sem regressao >3%"}
+```text
+python scripts/hill_climb.py --baseline "python bench.py --config base" --candidate "python bench.py --config candidate" --lower-is-better --samples 6 --rounds 3 --timeout 60 --ledger ledger.jsonl --result candidate-result.json
 ```
 
-Veredito ∈ `baseline | keep | reject | void`. `void` = ambiente mudou, não conta.
+Executar a partir do diretório de trabalho do benchmark, usando o caminho real
+do helper. Cada comando retorna um único número na última linha não vazia.
+Somente escalares finitos **estritamente positivos**, com unidade, trabalho e
+qualidade equivalentes. Valores zero/negativos, acurácia com zero ou comparações
+por contagens/binômios requerem avaliação apropriada de diferenças/proporções,
+não ajuste artificial com epsilon para satisfazer razões.
 
-## 4. Qualificação (antes de declarar vitória)
-
-Só entregue quando:
-
-- O ganho sobrevive a **repetição** (2 runs independentes).
-- Existe **bootstrap 95% CI** da razão median(B)/median(A) acima de 1.0
-   (ou abaixo, se o objetivo é reduzir).
-- Nada regrediu além de ~3% em nenhuma métrica do painel.
-- O ledger e o `PLAN.md` estão completos e o `best-config.json` reflete o melhor.
-- Você **restaurou** o ambiente ao estado original.
-
-Se o CI cruza 1.0: **não houve ganho**, e é isso que você reporta.
-
-## 5. Armadilhas que mais custam
-
-- Contar "unidades" erradas (chunks em vez de tokens, tokens em vez de palavras).
-- Prompts não-uniformes entre runs (aceitação/variação vira ruído).
-- Medir com cache quente e publicar como cold.
-- Descartar o primeiro run (JIT/cache miss) — descarte, não compare.
-- Comparar engines/versões em dias ou máquinas diferentes.
-- Esquecer de invalidar o run quando o ambiente mudou no meio.
-- Achar que "mais rápido" é "melhor": verifique sanidade da saída.
+- Coleta no mínimo 6 observações por grupo e 3 blocos A/B/A; cada observação é
+  uma execução do comando. Timeout é por comando, não prazo global da tarefa.
+- Mantém os blocos brutos e calcula a razão B/controle mais difícil de superar.
+  `keep` exige vantagem estrita contra ambos vizinhos em **todos os blocos** e
+  intervalo bootstrap favorável. `reject` significa ganho não demonstrado por
+  esse critério; intervalo cruzando 1 não prova equivalência nem ausência de ganho.
+- Reamostra razões de blocos completos para um intervalo percentil aproximado de
+  95%, não trata observações internas como repetições independentes. Poucos blocos,
+  autocorrelação, ordem fixa A/B/A e seleção repetida limitam a inferência. Coletar
+  mais blocos independentes e confirmar candidatos em dados novos; não é teste
+  confirmatório com cobertura garantida nem correção para múltiplas comparações.
+- Falha/timeout/saída inválida invalida o experimento (`void`, exit 3); erro de
+  argumentos sai com 2; comparação concluída sai com 0, mesmo em `reject`.
+- Ledger append-only recebe um registro por experimento. `--result` é opcional,
+  exige caminho novo e não sobrescreve. Registra comandos, cwd, parâmetros,
+  blocos e tempo. Nunca aplica configuração nem grava `best-config.json`.
+- Não monitora hardware, cache, qualidade, quotas, custo ou ambiente. Não impõe
+  lock entre processos nem guardrails de métricas secundárias. O operador deve
+  serializar o recurso e conferir esses critérios; sem evidência, não qualificar.
 
 ## Referências
 
-- `references/methodology.md` — armadilhas de medição e estatística (genérico).
-- `references/ledger-template.md` — PLAN.md / ledger.jsonl prontos.
-- `scripts/hill_climb.py` — harness agnóstico: intercala controle/candidato,
-  mediana, bootstrap CI, ledger automático.
+- [Metodologia](references/methodology.md): desenho, ruído e limites estatísticos.
+- [Plano e ledger](references/ledger-template.md): registro e qualificação.
+- Testes offline: `python scripts/test_hill_climb.py`, a partir desta skill.
 
-## Crédito
+## Proveniência
 
-Método adaptado de `sybil-solutions/inference-optimisation-skill` (MIT).
-Nenhum código do repo original foi copiado; apenas o procedimento.
+Método inspirado em [sybil-solutions/inference-optimisation-skill](https://github.com/sybil-solutions/inference-optimisation-skill),
+revisão `fda968e7fc1996aa23c67139c755fe541c9d4be0`, consultada em 29/11/2026.
+Licença MIT e aviso original preservados em [LICENSE](LICENSE). A adaptação
+separa metodologia geral de detalhes de inferência; o helper foi implementado
+localmente, sem incorporar código executável upstream. Popularidade não é
+critério de aceitação. Atribuição detalhada em `THIRD_PARTY_NOTICES.md` do repositório.

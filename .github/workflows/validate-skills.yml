@@ -48,3 +48,5 @@ jobs:
           node --test ultra-memory-skill/tests/test-review-regressions.cjs
       - name: Test SSC evidence gate and isolated retrieval pilot
         run: node ultra-memory-skill/tests/test-evidence.cjs
+      - name: Test exploratory hill-climbing helper offline
+        run: python ultra-hill-climbing-optimizer-skill/scripts/test_hill_climb.py

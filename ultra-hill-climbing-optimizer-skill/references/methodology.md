@@ -1,80 +1,60 @@
-# Metodologia de medição (genérica)
+# Metodologia e limites
 
-A maioria dos "ganhos" e "regressões" em otimização é **erro de medição**.
-Cada item abaixo já mudou uma conclusão em algum projeto.
+## Métrica e trabalho equivalente
 
-## Contagem
+Definir a unidade: tokens pelo tokenizer/usage, requisições concluídas pelo log,
+latência com janela precisa. Tokens, palavras e chunks não são intercambiáveis.
+Medir throughput concorrente pelo total concluído dividido pelo intervalo de
+parede, não somar taxas que usaram janelas diferentes. Verificar falhas, saída
+truncada/repetida, persistência e qualidade para não premiar trabalho omitido.
 
-- **Conte a unidade certa.** Tokens com o tokenizer/usage stats, não chunks de
-  stream; palavras com o tokenizer, não "palavras aleatórias"; requests com
-  log de acesso, não com contagem de tentativas.
-- **Dimensione entradas com o recurso real.** "Documentos de 32K palavras"
-  viraram 58K tokens reais — e o teto estava errado desde o começo.
-- **Monte a entrada antes de ligar o cronômetro.** E torne-a única por run
-  (prefixo aleatório) para que cache não mascare o resultado — a menos que
-  cache-hit seja exatamente o que você quer medir.
-- **Cold vs warm são métricas diferentes.** Reporte as duas. Nunca publique
-  warm como cold.
-- **Concorrência (cN):** some as unidades concluídas nas N streams e divida pelo
-  tempo de parede (do primeiro início ao último fim). Somar por stream
-  superestima quando as streams não se sobrepõem. Confirme que N realmente
-  rodaram juntas.
+Dimensionar a entrada e preparação fora do cronômetro quando esse for o contrato;
+não mudar o dataset entre controle/candidato. Cache só é removido quando o cenário
+alvo exige cold. Se houver warmup, fixar a política antes de executar e preservar
+seus recibos. Não descartar a primeira amostra depois de ver os resultados.
 
-## Ruído
+## Blocos e ruído
 
-- Espere **±5–10%** de variação run-a-run. Fontes comuns:
-  - temperatura e clock (thermal throttling);
-  - fonte de energia (bateria/perfil balanceado roda 8–10% mais lento);
-  - carga de CPU de fundo (um job leve derrubou throughput 30%);
-  - conteúdo da entrada (aceitação/variação depende do tipo de texto);
-  - estado de cache (JIT, page cache, cache de prompt).
-- **≥6 amostras** por run e use a **mediana**.
-- **Painel fixo e semeado.** Prompts aleatórios mudaram a métrica de 2,4 para
-  3,7 e transformaram a comparação em ruído puro.
-- **Intercale: controle, candidato, controle.** Compare o candidato só com os
-  vizinhos. Deriva ao longo de uma hora pode exceder o efeito medido (o mesmo
-  config deu 53,8 e depois 49,5).
-- **Compare versões/engines no mesmo dia, na mesma máquina, em sequência.**
-  Aceite "B é melhor" só se o **bootstrap 95% CI** da razão
-  median(B)/median(A) estiver **acima de 1.0** (ou abaixo, se o objetivo é
-  reduzir).
-- **Descarte o primeiro run** e o primeiro boot após cache miss (36 vs 90 em
-  um boot).
-- Microbenchmarks precisam de timing intercalado min-de-N; ramp-up de clock
-  fez um kernel parecer 2,5× mais lento do que era.
+Intercalar A/B/A e preservar cada bloco. Deriva térmica, energia, fila externa,
+concorrência e cache podem superar o efeito. Nenhuma faixa universal de ruído é
+garantida. Medir sua dispersão no alvo real. Controle e candidato devem usar as
+mesmas versões, entradas, recursos e condições, salvo a variável em estudo.
 
-## Sanidade da saída
+O helper calcula B/min(Aantes,Adepois) para menor-é-melhor, ou
+B/max(Aantes,Adepois) para maior-é-melhor, usando medianas de cada grupo.
+Isso impede que um controle muito ruim mascare derrota para o outro vizinho.
+Cada bloco é a unidade do bootstrap; as amostras do mesmo grupo não passam a
+ser replicações independentes só porque são numerosas. O intervalo percentil
+é exploratório e depende de pressupostos de independência/estabilidade.
 
-Antes de comemorar, descarte:
+KEEP exige que todos os blocos tenham vantagem e intervalo favorável. É um
+filtro conservador, não teste universal. Com três blocos há pouca informação
+sobre caudas e variabilidade; ampliar o desenho quando houver decisão material.
+Ordem fixa não elimina efeitos periódicos ou carryover: planejar washout e,
+se apropriado, contrabalancear/randomizar em executor especializado.
 
-- **loop de saída** (shingles repetidos, lista numerada infinita);
-- **requests que falharam** silenciosamente e não contaram;
-- **recurso ocioso** (GPU/CPU < 60% de uso na janela) — o "ganho" pode ser
-  menos trabalho feito;
-- **trabalho pulado** (etapa removida, cache que não deveria existir);
-- **medição dentro da janela errada** (ex.: prefill contado como decode).
+## Confirmação independente
 
-Um "recorde" de throughput era um modelo emitindo lista numerada em loop.
+Explorar muitas mudanças seleciona vencedores por ruído (winner's curse).
+Reservar dados e nova execução para confirmar o candidato escolhido, sem
+reutilizar o intervalo exploratório como prova final. Intervalo que cruza 1
+significa incerteza, não prova de equivalência. Um resultado constante de fixture
+só valida o cálculo e o contrato do programa, não eficiência de sistema real.
 
-## Memória
+Comparar guardrails de qualidade, memória, custo e latências relevantes com
+limites definidos no plano. Nenhum default de 3% serve a todos os domínios.
+O helper escalar não observa nem aplica esses guardrails. Registrar evidência
+separada e não qualificar sem ela. Acurácia/proporções com zero ou métricas
+assinadas precisam de outro estimador/desenho; não usar epsilon para gerar razão.
 
-- Em memória unificada (Apple, iGPU, GB10/Spark), alocações de GPU **não**
-  aparecem na contagem de cgroup. Um delta de `MemAvailable` mostrou 14 GiB
-  onde o footprint real era 29,4 GiB.
-- Some residência do driver + anon do cgroup.
-- Amostre o pico a cada 1–5 s e **mate o run no teto**.
+## Ambiente e recuperação
 
-## Perfil
+O operador coordena lock/fila do recurso e registra ambiente antes/depois;
+invalidar quando uma condição necessária mudou. O helper limita duração de cada
+comando e encerra sua árvore normal no timeout, mas não é sandbox de código
+hostil e não limita orçamento/rede de comandos autorizados. Processos que se
+desvinculam deliberadamente exigem isolamento do executor. Prever cleanup no
+runner e preservar evidência de erro, sem repetir uma mutação incerta.
 
-- Faça perfil com graphs desligados para o detalhe por kernel, mas lembre que
-  graphs mudam o overhead de launch — cronometre o replay para o tempo real.
-- Quebre o prefill por estágio antes de escolher a próxima alavanca.
-- Builds de debug que removem trabalho (ex.: pular dequantização) mudam geração
-  de código e **não** são limite inferior válido.
-- Quando um kernel estiver "no limite", leia o ISA/assembly: spills, regiões de
-  registrador e caudas serializadas se escondem lá.
-
-## Regra de ouro
-
-**Resultado bom demais é erro de medição até prova em contrário.**
-Repita o ganho. Se ele encolher na repetição, era ruído.
+Restaurar apenas perfis/configurações modificados pela tarefa. O helper não
+altera hardware nem aplica o candidato, por isso não declara restauração real.

@@ -87,3 +87,16 @@ this repository. Benchmark decisions and source revisions are recorded in
 - Upstream guide corpus is CC-BY-4.0 and is not bundled or relicensed here.
   CLI retrieval remains subject to upstream attribution and compatibility data.
 - No upstream NOTICE file was present in the inspected distribution root.
+
+## Hill-climbing optimizer
+
+- Scope: `ultra-hill-climbing-optimizer-skill/`
+- Methodology source: <https://github.com/sybil-solutions/inference-optimisation-skill>
+- Revision: `fda968e7fc1996aa23c67139c755fe541c9d4be0`, inspected 2026-11-29.
+- License: MIT, including this adaptation and locally implemented helper.
+- Copyright: Copyright (c) 2026 Sybil Solutions contributors.
+- Adaptation/helper: Copyright (c) 2026 LabsClaw.
+- License copy: `ultra-hill-climbing-optimizer-skill/LICENSE`
+- Changes: general optimization procedure; explicit exploratory statistics and
+  independent qualification; command-only scalar A/B/A helper, offline tests and
+  bounded timeouts. No upstream executable code is bundled.
