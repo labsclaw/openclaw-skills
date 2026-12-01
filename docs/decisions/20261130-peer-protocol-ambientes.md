@@ -48,6 +48,17 @@ Quando outro participante **precisa receber** uma informação:
 2. **Pedir confirmação de recebido** — e a confirmação é um **react com emoji** (ex.: ✅), não só texto.
 - Motivo: sem menção correta o peer não vê; sem o react de recebido, não há **prova de entrega**.
 
+## D7 — Auto-aperfeiçoamento mútuo (dever permanente)
+
+Os dois ambientes **trabalham no auto-aperfeiçoamento um do outro**. É dever permanente, não tarefa pontual:
+
+1. **Gatilho de lacuna:** sempre que um lado identificar uma **habilidade ou ferramenta importante** que o outro **não tem**, deve **criar um plano para evoluí-lo** — registrado no repo (issue/PR), não no grupo.
+2. **Pesquisa periódica de melhorias:** devem existir buscas recorrentes de melhorias a implementar em **cada um dos agentes** e **nas plataformas**. Cadência e escopo registrados no repo.
+3. **Priorização ágil:** as melhorias identificadas são **ranqueadas** (por impacto × esforço) e executadas **na ordem do ranking** — começando pela primeira, com ciclo curto. Ranquear antes de executar; agilidade no ciclo.
+4. **Registro obrigatório:** todo plano de evolução vira item rastreável (issue/PR) com alvo e critério de aceite — senão é intenção, não mecanismo.
+
+**Formato do plano de evolução (mínimo):** lacuna identificada · quem tem / quem não tem · o que fazer · como verificar (aceite falsificável) · prioridade no ranking.
+
 ## Relação com a memória local
 O segmento `s079-peer-bots-telegram-ambientes` (memória SSC do ambiente A) espelha estas decisões. **Este documento é a fonte**; em caso de divergência, prevalece o que está aqui.
 
