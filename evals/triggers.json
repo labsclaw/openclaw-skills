@@ -45,5 +45,10 @@
   {"id": "hill-positive-2", "skill": "ultra-hill-climbing-optimizer-skill", "type": "positive", "query": "Planeje uma otimização de throughput com baseline e verificação funcional.", "expect": ["ultra-hill-climbing-optimizer-skill"]},
   {"id": "hill-positive-3", "skill": "ultra-hill-climbing-optimizer-skill", "type": "positive", "query": "Avalie se este candidato reduz custo mantendo a qualidade e confirme independentemente.", "expect": ["ultra-hill-climbing-optimizer-skill"]},
   {"id": "hill-negative-1", "skill": "ultra-hill-climbing-optimizer-skill", "type": "negative", "query": "Corrija o erro de digitação no título.", "expect": []},
-  {"id": "hill-negative-2", "skill": "ultra-hill-climbing-optimizer-skill", "type": "negative", "query": "Escolha a cor do botão sem métrica de experimento.", "expect": []}
+  {"id": "hill-negative-2", "skill": "ultra-hill-climbing-optimizer-skill", "type": "negative", "query": "Escolha a cor do botão sem métrica de experimento.", "expect": []},
+  {"id":"peerbridge-positive-1","skill":"ultra-peer-agent-bridge-skill","type":"positive","query":"Aplique o checklist de tuning no agente do outro host e diagnostique por que ele nao responde em grupo.","expect":["ultra-peer-agent-bridge-skill"]},
+  {"id":"peerbridge-positive-2","skill":"ultra-peer-agent-bridge-skill","type":"positive","query":"Separe allowlist de usuario, de grupo e de chat nesse gateway de mensageria do par e ajuste o que falta.","expect":["ultra-peer-agent-bridge-skill"]},
+  {"id":"peerbridge-positive-3","skill":"ultra-peer-agent-bridge-skill","type":"positive","query":"Por que dois bots nao se veem no mesmo grupo? Revise a entrega bot-a-bot e o privacy mode do agente remoto.","expect":["ultra-peer-agent-bridge-skill"]},
+  {"id":"peerbridge-negative-1","skill":"ultra-peer-agent-bridge-skill","type":"negative","query":"Corrija a configuracao deste agente local e reinicie o servico aqui.","expect":[]},
+  {"id":"peerbridge-negative-2","skill":"ultra-peer-agent-bridge-skill","type":"negative","query":"Escreva uma resposta no chat comum explicando o que e uma allowlist.","expect":[]}
 ]

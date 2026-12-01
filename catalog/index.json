@@ -195,6 +195,38 @@
       "contentDigest": "sha256:aa791ddd4f88b1482b0368616ba3a0d7da90e598447c66502ce3c2cfe51a0fed"
     },
     {
+      "name": "ultra-peer-agent-bridge-skill",
+      "description": "Tunar, diagnosticar e auditar um agente par hospedado em outra máquina: allowlists do gateway de mensageria, visibilidade de grupo no Telegram e entrega bot-a-bot, cadeia de fallback de modelos, arquivos de identidade, autonomia e observabilidade. Usar ao reparar a configuração de outro agente a partir de ambiente remoto, aplicar um checklist de tuning item por item ou coordenar dois agentes por um canal agente-a-agente. Não usar para editar a configuração local deste agente, responder no chat comum ou executar as ferramentas do próprio par neste host.",
+      "path": "ultra-peer-agent-bridge-skill",
+      "trustTier": "approved",
+      "owner": "LabsClaw",
+      "category": "peer-coordination",
+      "risk": "low",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "capabilities": {
+        "network": false,
+        "shell": false,
+        "filesystemWrite": false,
+        "configMutation": false
+      },
+      "verifiedAt": "2026-11-30",
+      "workshopStatus": "unmanaged",
+      "syncStatus": "repository-pending-runtime",
+      "routingEval": {
+        "status": "not-run",
+        "model": "not-run",
+        "executedAt": "2026-11-30",
+        "passed": 0,
+        "total": 0,
+        "report": "docs/peer-agent-bridge-review-20261130.md"
+      },
+      "contentDigest": "sha256:28dd36a9de3f34aca3b4fec6560c01ba0a33b3bea04834b004000397d15231b6"
+    },
+    {
       "name": "ultra-plan-gate-skill",
       "description": "Establish an evidence-backed plan before nontrivial multi-file edits, uncertain migrations or consequential external changes. Not for a typo fix, a bounded routine command, a read-only status lookup or a conceptual question.",
       "path": "ultra-plan-gate-skill",

@@ -248,6 +248,37 @@
         "report": "docs/hill-climbing-review-20261129.md"
       },
       "notes": "Offline scalar helper verified; commands run with operator privileges and can have external effects. No runtime install, model routing benchmark or real performance gain certified."
+    },
+    {
+      "name": "ultra-peer-agent-bridge-skill",
+      "path": "ultra-peer-agent-bridge-skill",
+      "trustTier": "approved",
+      "owner": "LabsClaw",
+      "category": "peer-coordination",
+      "risk": "low",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "capabilities": {
+        "network": false,
+        "shell": false,
+        "filesystemWrite": false,
+        "configMutation": false
+      },
+      "verifiedAt": "2026-11-30",
+      "workshopStatus": "unmanaged",
+      "syncStatus": "repository-pending-runtime",
+      "routingEval": {
+        "status": "not-run",
+        "model": "not-run",
+        "executedAt": "2026-11-30",
+        "passed": 0,
+        "total": 0,
+        "report": "docs/peer-agent-bridge-review-20261130.md"
+      },
+      "notes": "Docs-only first slice: no executable artifacts, so all capabilities are false. Content is documentation transferred from a peer agent; no runtime install, routing benchmark or adoption certified."
     }
   ]
 }
