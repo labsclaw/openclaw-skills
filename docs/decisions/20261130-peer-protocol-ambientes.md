@@ -59,6 +59,17 @@ Os dois ambientes **trabalham no auto-aperfeiçoamento um do outro**. É dever p
 
 **Formato do plano de evolução (mínimo):** lacuna identificada · quem tem / quem não tem · o que fazer · como verificar (aceite falsificável) · prioridade no ranking.
 
+## D8 — Sem caminhos absolutos em artefatos
+
+Todo artefato criado — arquivo, doc, mensagem de commit, corpo de PR, segmento de memória, script ou handoff — referencia arquivos por **caminho relativo à raiz do projeto/repo**. Caminho absoluto é proibido.
+
+1. **Proibido:** qualquer caminho ancorado na **raiz da máquina** — o **perfil/home do usuário** (a pasta pessoal, em qualquer SO) ou a **raiz do sistema de arquivos** (unidade no Windows, `/` no Unix).
+2. **Por quê:** caminho absoluto vaza a topologia da máquina (usuário/host), quebra a portabilidade entre os ambientes A e B e vira ruído quando a árvore difere — o mesmo problema que motivou o pin duplo (D4).
+3. **Exceção:** quando o caminho absoluto **é o dado** (ex.: diagnóstico de uma máquina específica), ele é permitido, mas marcado explicitamente como **específico-do-host**.
+4. **Aceite falsificável:** varredura do padrão de raiz de home do usuário (Windows e Unix) em artefatos novos = **0 ocorrências** (fora das exceções marcadas).
+
+**Ratificado por:** Renato (grupo "Founders e CEOs"), 30/11/2026.
+
 ## Relação com a memória local
 O segmento `s079-peer-bots-telegram-ambientes` (memória SSC do ambiente A) espelha estas decisões. **Este documento é a fonte**; em caso de divergência, prevalece o que está aqui.
 
