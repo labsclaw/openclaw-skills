@@ -845,6 +845,15 @@
       "negative": "Corrija apenas uma palavra no README, sem experimento.",
       "descriptionDigest": "sha256:b991f96e08f13430c822ea0d4ea04ad5129552e30475c1f4dc8403a1d66c91cc",
       "rationale": "Limit experimental optimization routing; no automatic configuration promotion or generic design/typo activation."
+    },
+    {
+      "path": "ultra-peer-agent-bridge-skill/SKILL.md",
+      "name": "ultra-peer-agent-bridge-skill",
+      "decision": "retained",
+      "before": "Tunar, diagnosticar e auditar um agente par hospedado em outra máquina: allowlists do gateway de mensageria, visibilidade de grupo no Telegram e entrega bot-a-bot, cadeia de fallback de modelos, arquivos de identidade, autonomia e observabilidade. Usar ao reparar a configuração de outro agente a partir de ambiente remoto, aplicar um checklist de tuning item por item ou coordenar dois agentes por um canal agente-a-agente. Não usar para editar a configuração local deste agente, responder no chat comum ou executar as ferramentas do próprio par neste host.",
+      "description": "Tunar, diagnosticar e auditar um agente par hospedado em outra máquina: allowlists do gateway de mensageria, visibilidade de grupo no Telegram e entrega bot-a-bot, cadeia de fallback de modelos, arquivos de identidade, autonomia e observabilidade. Usar ao reparar a configuração de outro agente a partir de ambiente remoto, aplicar um checklist de tuning item por item ou coordenar dois agentes por um canal agente-a-agente. Não usar para editar a configuração local deste agente, responder no chat comum ou executar as ferramentas do próprio par neste host.",
+      "descriptionDigest": "sha256:c6d3b7f8f4664993af69ace8924757330bceb7d9b7edbcb75e92f1ea50e6e08e",
+      "rationale": "New original peer-agent bridge skill: explicit remote-agent tuning/diagnosis task with exclusions for local config edits, ordinary chat answers and running the peer tools on this host."
     }
   ]
 }
