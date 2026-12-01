@@ -42,11 +42,13 @@ Critério em **taxa**, não em contagem:
 - **Entrega funcional:** cada divergência fecha com veredito **cumprido/divergente por referência**, com o alvo definido **antes** da comparação.
 - **Ganho do protocolo (RSI):** não demonstrado — pendente de observação. Rotular como não-medido enquanto não houver dado.
 
-## D6 — Entrega de informação a um peer (protocolo de menção)
-Quando outro participante **precisa receber** uma informação:
-1. **Mencionar corretamente** — `@handle` **colado** (sem espaço antes do `@`). Menção com espaço não conta no Telegram.
-2. **Pedir confirmação de recebido** — e a confirmação é um **react com emoji** (ex.: ✅), não só texto.
-- Motivo: sem menção correta o peer não vê; sem o react de recebido, não há **prova de entrega**.
+## D6 — Entrega de informação a um peer (protocolo de entrega)
+Quando outro participante **precisa receber** uma informação, usar um **gatilho GARANTIDO** (doc oficial `core.telegram.org/bots/features` → Bot-to-Bot Communication):
+1. **Reply direto** na mensagem do peer, **ou**
+2. **Comando com menção** — `/comando@Peer`.
+3. **`@handle` em texto puro NÃO entrega** — é cortesia; sozinho, o peer não recebe. (Correção do D6 original, que tratava a menção como suficiente.)
+4. **Confirmar recebido** por **react com emoji** (ex.: ✅) — é a prova de entrega.
+- **Nota do ambiente A:** o adapter descarta mensagem de outro bot, então "reply na mensagem do peer" **não está disponível** para a Robin (ela só vê o que o humano relaya). O caminho garantido do lado A é **`/comando@Peer`**.
 
 ## D7 — Auto-aperfeiçoamento mútuo (dever permanente)
 
